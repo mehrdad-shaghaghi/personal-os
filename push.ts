@@ -46,8 +46,10 @@ Deno.serve(async (req) => {
             { TTL: 3 * 3600, urgency: "high", vapidDetails: { subject: s.origin && s.origin.startsWith("https://") ? s.origin : "mailto:push@example.com", publicKey: keys.pub, privateKey: keys.priv } },
           );
           sent++;
+          await sb.from("push_subs").update({ last_ok: new Date().toISOString(), last_err: null }).eq("endpoint", s.endpoint);
         } catch (e: any) {
           if (e && (e.statusCode === 404 || e.statusCode === 410)) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
+          else await sb.from("push_subs").update({ last_err: `${e && e.statusCode || ""} ${(e && (e.body || e.message)) || e}`.slice(0, 300) }).eq("endpoint", s.endpoint);
         }
       }
     }

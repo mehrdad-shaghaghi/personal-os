@@ -1,5 +1,5 @@
 -- قطب‌نما — جدول‌ها و زمان‌بندی اعلان صفحه قفل
--- این را یک بار در SQL Editor سوپابیس اجرا کن (Run).
+-- این را در SQL Editor سوپابیس اجرا کن (Run). اجرای دوباره‌اش بی‌خطر است.
 
 -- کلیدهای اعلان: فقط تابع سرور می‌تواند بخواند (هیچ policy ندارد)
 create table if not exists public.push_keys (
@@ -20,6 +20,8 @@ create table if not exists public.push_subs (
   device text,
   created_at timestamptz not null default now()
 );
+alter table public.push_subs add column if not exists last_ok timestamptz;
+alter table public.push_subs add column if not exists last_err text;
 alter table public.push_subs enable row level security;
 drop policy if exists "own push subs" on public.push_subs;
 create policy "own push subs" on public.push_subs for all to authenticated
